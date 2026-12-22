@@ -1,0 +1,19 @@
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "doctrace"
+version = "0.1.0"
+description = "Reproducible cloud-support RAG evaluation toolkit for IBM MTRAG Cloud"
+requires-python = ">=3.10"
+
+[project.scripts]
+doctrace = "doctrace.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]

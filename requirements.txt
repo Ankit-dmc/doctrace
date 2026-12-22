@@ -1,0 +1,12 @@
+# DocTrace dependencies
+# Install CPU PyTorch first for faster CPU-only setup:
+#   pip install torch --index-url https://download.pytorch.org/whl/cpu
+numpy>=1.26.0
+scipy>=1.11.0
+pandas>=2.1.0
+rank-bm25>=0.2.2
+sentence-transformers>=3.0.0
+faiss-cpu>=1.8.0
+fastapi>=0.110.0
+uvicorn>=0.27.0
+pytest>=8.0.0

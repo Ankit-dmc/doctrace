@@ -1,0 +1,7 @@
+.venv/
+data/
+__pycache__/
+*.egg-info/
+*.pyc
+.pytest_cache/
+bench*.log
