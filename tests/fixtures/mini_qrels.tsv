@@ -1,0 +1,7 @@
+query-id	corpus-id	score
+convA<::>1	doc_01	1
+convA<::>1	doc_03	1
+convA<::>2	doc_01	1
+convB<::>1	doc_06	1
+convC<::>1	doc_02	1
+convD<::>1	doc_04	1

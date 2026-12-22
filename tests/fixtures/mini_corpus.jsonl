@@ -1,0 +1,6 @@
+{"_id": "doc_01", "title": "IBM Cloudant Overview", "url": "https://cloud.ibm.com/docs/Cloudant", "text": "IBM Cloudant is a fully managed JSON document database service."}
+{"_id": "doc_02", "title": "Object Storage", "url": "https://cloud.ibm.com/docs/cloud-object-storage", "text": "IBM Cloud Object Storage stores unstructured data in buckets."}
+{"_id": "doc_03", "title": "MongoDB Managed", "url": "https://cloud.ibm.com/docs/databases-for-mongodb", "text": "IBM Cloud Databases for MongoDB is a managed document database."}
+{"_id": "doc_04", "title": "Kubernetes Service", "url": "https://cloud.ibm.com/docs/containers", "text": "IBM Cloud Kubernetes Service manages containerized workloads."}
+{"_id": "doc_05", "title": "Virtual Private Cloud", "url": "https://cloud.ibm.com/docs/vpc", "text": "IBM Cloud VPC provides isolated virtual network resources."}
+{"_id": "doc_06", "title": "IAM Access Groups", "url": "https://cloud.ibm.com/docs/account", "text": "Use access groups to organize IAM policies for multiple users."}
