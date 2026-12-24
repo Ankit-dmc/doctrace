@@ -47,7 +47,4 @@ DEFAULT_CACHE_DIR = PROJECT_ROOT / "data" / "cache"
 DEFAULT_ARTIFACTS_DIR = PROJECT_ROOT / "artifacts"
 
 # User-Agent for HTTP downloads
-HTTP_USER_AGENT = (
-    "Mozilla/5.0 (compatible; Google-Agent; "
-    "+https://developers.google.com/crawling/docs/crawlers-fetchers/google-agent)"
-)
+HTTP_USER_AGENT = "doctrace/0.1"
