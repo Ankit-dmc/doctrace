@@ -1,0 +1,7 @@
+query_mode,query_source_note,run,split,n_queries,recall_at_5,recall_at_30,ndcg_at_5,ndcg_at_10,mrr_at_10,latency_mean_ms,latency_p50_ms,latency_p95_ms
+lastturn,last_turn,bm25,all,188,0.205509,0.394162,0.189466,0.212179,0.242220,164.272065,141.413522,332.042146
+lastturn,last_turn,bm25,first_turn,25,0.260000,0.593333,0.235800,0.280030,0.278492,235.992937,225.304400,437.575222
+lastturn,last_turn,bm25,follow_up,163,0.197152,0.363614,0.182360,0.201772,0.236656,153.271931,125.840028,328.664110
+rewrite,IBM_supplied_rewrite_benchmark_input,bm25,all,188,0.253470,0.430509,0.225008,0.245754,0.282289,197.987007,187.085148,355.121557
+rewrite,IBM_supplied_rewrite_benchmark_input,bm25,first_turn,25,0.260000,0.593333,0.235800,0.280030,0.278492,232.569068,212.277942,452.265525
+rewrite,IBM_supplied_rewrite_benchmark_input,bm25,follow_up,163,0.252469,0.405536,0.223353,0.240497,0.282871,192.683010,177.557742,334.316570
