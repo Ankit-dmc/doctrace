@@ -1,0 +1,160 @@
+{
+  "doctrace_version": "0.1.0",
+  "timestamp_utc": "2026-12-21T18:41:22.388183+00:00",
+  "dataset": {
+    "source": "IBM/mt-rag-benchmark (Cloud subset, full passage corpus)",
+    "commit": "e0970de1b1207c2a9506adf238e6e1a22037e38a",
+    "corpus_passages": 72442,
+    "checksums_sha256": {
+      "cloud.jsonl.zip": "a0c5427013c65556aeddfdc246dd6068f3a7fad08ce6ae7adddaa9e87aae246d",
+      "cloud_lastturn.jsonl": "85851a3d24fd09d07b6817ad023604f42ed3313af34dc95431c039890ddda1cb",
+      "cloud_questions.jsonl": "8c38d26821b2ef81de4b8fc9d1683391c063394a46bc7cd949bfa1b09ea1498e",
+      "cloud_rewrite.jsonl": "f999821b4179bd900a8c06fcf849a895f2a1eb56adb6ae10b5bc95bb468c6a4c",
+      "dev.tsv": "925635635bf0e60b20d8ea0b18160cff878897acf8e0bf54e7096cc0ade8bd3b"
+    }
+  },
+  "models": {
+    "dense": "BAAI/bge-small-en-v1.5",
+    "dense_query_instruction": "Represent this sentence for searching relevant passages: ",
+    "dense_backend": "numpy",
+    "reranker": "cross-encoder/ms-marco-MiniLM-L6-v2"
+  },
+  "settings": {
+    "bm25_candidate_k": 100,
+    "dense_candidate_k": 100,
+    "rrf_k": 60,
+    "hybrid_top_k": 30,
+    "final_top_k": 5,
+    "warmup_queries_excluded": 3,
+    "query_modes": [
+      "lastturn",
+      "rewrite"
+    ],
+    "tie_breaking": "(-score, doc_id ascending)"
+  },
+  "startup_and_indexing_times_s": {
+    "bm25_index_s": 2.961,
+    "dense_model_load_s": 1.607,
+    "dense_index_or_cache_load_s": 0.078,
+    "dense_used_cache": true,
+    "reranker_model_load_s": 1.306
+  },
+  "hardware": {
+    "python": "3.12.14",
+    "platform": "macOS-27.2.1-arm64-arm-64bit",
+    "processor": "arm",
+    "cpu_count": 10,
+    "torch": "2.16.0",
+    "cuda_available": false,
+    "sentence_transformers": "6.3.0"
+  },
+  "rerank_examples": {
+    "lastturn": {
+      "n_improved": 73,
+      "n_regressed": 28,
+      "n_unchanged": 87,
+      "best_improvement": {
+        "query_id": "1065ea5ad1ae2b90e6fce67d851a7a66<::>7",
+        "turn_type": "follow_up",
+        "query_text": "May I configure to work with different installations of Cloud Functions?",
+        "hybrid_ndcg_at_5": 0.0,
+        "rerank_ndcg_at_5": 1.0,
+        "delta_ndcg_at_5": 1.0,
+        "recall_at_30": 1.0,
+        "hybrid_top5": [
+          "ibmcld_10762-1269-2843",
+          "ibmcld_10762-3805-5584",
+          "ibmcld_10864-7-2446",
+          "ibmcld_07578-331171-333153",
+          "ibmcld_10834-3188-5278"
+        ],
+        "rerank_top5": [
+          "ibmcld_10817-6582-8092",
+          "ibmcld_10762-3805-5584",
+          "ibmcld_10762-1269-2843",
+          "ibmcld_05277-7697-8260",
+          "ibmcld_10762-7-1641"
+        ]
+      },
+      "worst_regression": {
+        "query_id": "4c86c8740c3d49e06b7aca9d308119fa<::>2",
+        "turn_type": "follow_up",
+        "query_text": "CIS Kubernetes Benchmark",
+        "hybrid_ndcg_at_5": 0.7654,
+        "rerank_ndcg_at_5": 0.0,
+        "delta_ndcg_at_5": -0.7654,
+        "recall_at_30": 0.6667,
+        "hybrid_top5": [
+          "ibmcld_10070-7-1616",
+          "ibmcld_05608-7-1899",
+          "ibmcld_05713-438449-439829",
+          "ibmcld_10534-446994-448229",
+          "ibmcld_10534-364509-365767"
+        ],
+        "rerank_top5": [
+          "ibmcld_05616-7-1945",
+          "ibmcld_05611-7-1955",
+          "ibmcld_05614-7-1955",
+          "ibmcld_05613-7-1955",
+          "ibmcld_05615-7-1945"
+        ]
+      }
+    },
+    "rewrite": {
+      "n_improved": 74,
+      "n_regressed": 32,
+      "n_unchanged": 82,
+      "best_improvement": {
+        "query_id": "1065ea5ad1ae2b90e6fce67d851a7a66<::>7",
+        "turn_type": "follow_up",
+        "query_text": "Can I configure the IBM Cloud Functions SDK for mobile to work with different installations of Cloud Functions?",
+        "hybrid_ndcg_at_5": 0.0,
+        "rerank_ndcg_at_5": 1.0,
+        "delta_ndcg_at_5": 1.0,
+        "recall_at_30": 1.0,
+        "hybrid_top5": [
+          "ibmcld_10817-7-1802",
+          "ibmcld_10864-5549-7975",
+          "ibmcld_10852-45155-46272",
+          "ibmcld_10820-7-1769",
+          "ibmcld_10762-2532-4238"
+        ],
+        "rerank_top5": [
+          "ibmcld_10817-6582-8092",
+          "ibmcld_10817-7-1802",
+          "ibmcld_10852-45155-46272",
+          "ibmcld_10851-7-2122",
+          "ibmcld_10762-1269-2843"
+        ]
+      },
+      "worst_regression": {
+        "query_id": "c6c3b02ca32795af64c903dd76700517<::>3",
+        "turn_type": "follow_up",
+        "query_text": "What does Vulnerability Advisor version 3 do?",
+        "hybrid_ndcg_at_5": 0.7537,
+        "rerank_ndcg_at_5": 0.151,
+        "delta_ndcg_at_5": -0.6027,
+        "recall_at_30": 0.75,
+        "hybrid_top5": [
+          "ibmcld_01441-1679-3819",
+          "ibmcld_01442-1679-3832",
+          "ibmcld_01441-7-2257",
+          "ibmcld_01442-7-2257",
+          "ibmcld_01471-5654-7396"
+        ],
+        "rerank_top5": [
+          "ibmcld_01533-1902-3785",
+          "ibmcld_01535-1902-3811",
+          "ibmcld_01533-4-2366",
+          "ibmcld_01535-4-2366",
+          "ibmcld_01441-1679-3819"
+        ]
+      }
+    }
+  },
+  "notes": [
+    "Supplied rewrites (cloud_rewrite.jsonl) are benchmark inputs, NOT a live query-rewriting feature.",
+    "Cloud retrieval labels do not measure abstention accuracy.",
+    "Warm query latency excludes model loading, corpus encoding, index building, and warmup queries."
+  ]
+}
