@@ -165,6 +165,7 @@ form.addEventListener('submit', async (e) => {
 def create_app(
     data_dir: Path = DEFAULT_DATA_DIR,
     cache_dir: Path = DEFAULT_CACHE_DIR,
+    use_faiss: bool = True,
 ) -> FastAPI:
     corpus_path = data_dir / "cloud.jsonl.zip"
     if not corpus_path.exists():
@@ -173,7 +174,7 @@ def create_app(
     passages = load_corpus(corpus_path)
     passage_map: Dict[str, Passage] = {p.doc_id: p for p in passages}
     bm25 = BM25Retriever(passages)
-    dense = DenseRetriever(passages, cache_dir=cache_dir)
+    dense = DenseRetriever(passages, cache_dir=cache_dir, use_faiss=use_faiss)
     reranker = CrossEncoderReranker()
     answer_model_configured = bool(os.environ.get("DOCTRACE_ANSWER_MODEL"))
 

@@ -49,6 +49,7 @@ def main() -> None:
     p_dm.add_argument("--cache-dir", type=Path, default=DEFAULT_CACHE_DIR)
     p_dm.add_argument("--host", default="127.0.0.1")
     p_dm.add_argument("--port", type=int, default=8000)
+    p_dm.add_argument("--no-faiss", action="store_true")
 
     args = parser.parse_args()
     if args.command == "download":
@@ -74,7 +75,11 @@ def main() -> None:
 
         from doctrace.rag_demo import create_app
 
-        app = create_app(data_dir=args.data_dir, cache_dir=args.cache_dir)
+        app = create_app(
+            data_dir=args.data_dir,
+            cache_dir=args.cache_dir,
+            use_faiss=not args.no_faiss,
+        )
         uvicorn.run(app, host=args.host, port=args.port)
 
 
