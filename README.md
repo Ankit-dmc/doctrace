@@ -2,7 +2,7 @@
 
 A benchmark for retrieval in cloud-support RAG. It runs four retrieval pipelines on the Cloud subset of [IBM's MTRAG benchmark](https://github.com/IBM/mt-rag-benchmark) and measures what each added step buys over a BM25 baseline, and what it costs in latency.
 
-The short version: **hybrid retrieval plus a cross-encoder reranker ranks best in the top 5. Plain dense retrieval is far faster and beats un-reranked hybrid on nDCG@5.**
+The short version: **hybrid retrieval plus a cross-encoder reranker scores highest in the top 5, and the reranker's gain over plain hybrid holds up statistically. Plain dense retrieval is far faster, and no real difference shows between it and un-reranked hybrid.**
 
 ## What is compared
 
@@ -22,10 +22,11 @@ The reranker only reorders. It cannot add or drop passages, so `hybrid_rrf` and 
 - 188 queries from 26 conversations: 25 first turns and 163 follow-ups
 - 494 positive relevance judgments, all matching a passage ID exactly
 
-Each query is run in two forms:
+Each query is run in three forms:
 
 - `lastturn`: the user's latest message as written
 - `rewrite`: IBM's standalone rewrite of that message. These rewrites ship with the dataset; DocTrace does not rewrite queries itself.
+- `history`: every user turn so far, without the assistant's answers
 
 ## Metrics
 
@@ -67,13 +68,57 @@ All 188 queries.
 
 First-turn scores are the same in both query forms, so they get one column.
 
+## How sure can we be?
+
+The 188 queries come from only 26 conversations, and queries in one conversation are related. So both the intervals and the tests resample whole conversations, not single queries (20,000 resamples, seed 42). The interval is a percentile bootstrap. The p-value is a paired sign-flip test, and the adjusted p-value applies the Holm correction across all 44 comparisons.
+
+nDCG@5 over all queries, with 95% intervals:
+
+| Run | Last turn | IBM rewrite |
+|---|---|---|
+| bm25 | 0.189 (0.134 to 0.248) | 0.225 (0.161 to 0.295) |
+| dense | 0.330 (0.258 to 0.406) | 0.327 (0.259 to 0.398) |
+| hybrid_rrf | 0.311 (0.247 to 0.382) | 0.319 (0.257 to 0.386) |
+| hybrid_rerank | 0.395 (0.329 to 0.466) | 0.401 (0.334 to 0.473) |
+
+Paired differences in nDCG@5 over all queries:
+
+| Comparison | Query form | Difference (95% interval) | p | Holm p |
+|---|---|---|---|---|
+| dense - bm25 | last turn | +0.141 (0.083 to 0.196) | 0.0004 | 0.013 |
+| dense - bm25 | rewrite | +0.102 (0.039 to 0.161) | 0.005 | 0.17 |
+| hybrid_rrf - dense | last turn | -0.020 (-0.059 to 0.023) | 0.38 | 1.00 |
+| hybrid_rrf - dense | rewrite | -0.008 (-0.042 to 0.029) | 0.67 | 1.00 |
+| hybrid_rerank - hybrid_rrf | last turn | +0.084 (0.056 to 0.115) | 0.00005 | 0.002 |
+| hybrid_rerank - hybrid_rrf | rewrite | +0.082 (0.048 to 0.119) | 0.0002 | 0.008 |
+| hybrid_rerank - dense | last turn | +0.065 (0.024 to 0.110) | 0.006 | 0.18 |
+| hybrid_rerank - dense | rewrite | +0.075 (0.025 to 0.131) | 0.008 | 0.23 |
+
+The intervals in the first table overlap a lot; use the paired table to compare runs. The first and follow-up splits are in `artifacts/significance.csv`.
+
+## Does adding the conversation history help?
+
+No, not by simply pasting it into the query. The `history` mode searches with every user turn so far, without the assistant's answers. These are the 163 follow-ups, scored by nDCG@5:
+
+| Run | Last turn | IBM rewrite | All user turns | All turns minus last turn (95% interval) | Holm p |
+|---|---|---|---|---|---|
+| bm25 | 0.182 | 0.223 | 0.108 | -0.075 (-0.130 to -0.019) | 0.42 |
+| dense | 0.314 | 0.309 | 0.150 | -0.163 (-0.268 to -0.060) | 0.18 |
+| hybrid_rrf | 0.280 | 0.289 | 0.146 | -0.134 (-0.216 to -0.054) | 0.13 |
+| hybrid_rerank | 0.360 | 0.367 | 0.121 | -0.239 (-0.314 to -0.164) | 0.002 |
+
+Every run scores lower with the full history than with the last turn alone or with IBM's rewrite. After the correction, the drop against the last turn holds up only for the reranked run, though all four intervals exclude zero. That run also has the largest drop and ends up slightly below plain hybrid. A likely reason is that earlier topics drown out the current question, but that was not tested. So follow-ups need real query rewriting, or at least a smarter choice of which earlier turns to keep.
+
+Longer queries also cost time: in the `history` run, p95 was 892 ms for BM25 and 1123 ms for reranked hybrid. It was run separately from the other two modes, so compare latencies with care.
+
 ## What the numbers say
 
-- **Dense is a big step over BM25.** nDCG@5 goes from 0.189 to 0.330 on last-turn queries.
-- **Hybrid fusion alone is not a clear win.** It helps first turns (0.514 against 0.439 for dense) but hurts follow-ups (0.280 against 0.314). Overall its nDCG@5 is below dense in both query forms. It has slightly higher Recall@30 than dense only with rewrites.
-- **Reranking is what improves the top 5.** It lifts hybrid nDCG@5 from 0.311 to 0.395 (last turn) and from 0.319 to 0.401 (rewrite).
-- **Follow-ups are much harder than first turns.** Every run scores lower on them.
-- **Rewrites help BM25 most.** Its nDCG@5 rises from 0.189 to 0.225, while dense stays about the same.
+- **Reranking helps the top 5.** It lifts hybrid nDCG@5 by about 0.08 on last-turn and rewritten queries, and this survives the correction. With the full history pasted in, the gain disappears.
+- **Dense beats BM25.** The gap is clear on last-turn queries and weaker with rewrites, where it does not survive the correction.
+- **Hybrid fusion alone shows no real difference from dense.** It is higher on first turns and lower on follow-ups, but neither gap can be told apart from chance.
+- **Reranked hybrid against dense is likely but not settled.** It scores higher and its interval excludes zero, but it does not survive the correction over 44 comparisons.
+- **Follow-ups score lower than first turns in every run.**
+- **Rewrites raise BM25 the most**, from 0.189 to 0.225. Dense stays about the same.
 - **Latency is the price.** Reranked hybrid has a p95 of 419 to 456 ms, against about 25 ms for dense. The hybrid runs include BM25, which is slow here because `rank-bm25` is pure Python.
 
 The first-turn group has only 25 queries, so treat differences within it with caution.
@@ -119,9 +164,13 @@ python -m doctrace preflight
 
 # Run all four pipelines on both query forms
 python -m doctrace benchmark --modes lastturn rewrite
+python -m doctrace benchmark --modes history --artifacts-dir artifacts/history
 
 # Web demo comparing results before and after reranking
 python -m doctrace demo --port 8000
+
+# Confidence intervals and paired tests from the saved results
+python -m doctrace stats
 
 # Offline tests
 python -m pytest -v
@@ -137,10 +186,13 @@ The demo shows retrieved passages only. It does not generate answers. It reports
 |---|---|
 | `artifacts/metrics.csv` | Scores and latency per run, query form and turn type |
 | `artifacts/per_query.csv` | Top 30 passage IDs and metrics for every query and run |
+| `artifacts/history/` | The same three files for the `history` query form |
+| `artifacts/intervals.csv` | nDCG@5 with 95% intervals |
+| `artifacts/significance.csv` | Paired differences with intervals and p-values |
 | `artifacts/manifest.json` | Models, settings, data checksums, hardware, reranker examples |
 
 ## Limitations
 
-- One domain (Cloud) and 188 queries, so the results may not carry over elsewhere. No significance testing was done.
+- One domain (Cloud) and 188 queries, so the results may not carry over elsewhere. Significance was tested on nDCG@5 only.
 - The embedding cache is keyed on model name, passage count, and the first and last IDs. Delete `data/cache/` if passage text changes.
 - The relevance labels measure retrieval, not answer quality or when to abstain.

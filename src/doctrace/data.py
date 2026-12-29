@@ -74,8 +74,8 @@ def parse_query_id(query_id: str) -> Tuple[str, int]:
 
 
 def strip_role_prefix(text: str) -> str:
-    """Strip leading '|user|: ' speaker tag emitted by IBM MTRAG retrieval files."""
-    return re.sub(r"^\|user\|:\s*", "", text.strip())
+    """Strip the '|user|: ' speaker tag from every line of an IBM MTRAG query."""
+    return re.sub(r"(?m)^\|user\|:\s*", "", text.strip())
 
 
 def download_dataset(data_dir: Path, force: bool = False) -> Dict[str, str]:

@@ -14,6 +14,7 @@ from doctrace.data import (
     load_qrels,
     load_queries,
     split_by_conversation,
+    strip_role_prefix,
     validate_dataset,
 )
 from doctrace.metrics import (
@@ -24,6 +25,7 @@ from doctrace.metrics import (
     sort_scored_docs,
 )
 from doctrace.retrievers import CrossEncoderReranker, rrf_fuse
+from doctrace.stats import bootstrap_ci, holm, sign_flip_p
 
 FIXTURES = Path(__file__).parent / "fixtures"
 
@@ -141,3 +143,17 @@ def test_rerank_key_invariant_recall30_unchanged_ndcg5_changes():
     assert post_scores["ndcg_at_5"] > pre_scores["ndcg_at_5"]
     assert post_scores["ndcg_at_5"] == pytest.approx(1.0)
     assert pre_scores["ndcg_at_5"] == pytest.approx(0.0)
+
+
+def test_history_query_loses_every_speaker_tag():
+    assert strip_role_prefix("|user|: first?\n|user|: and then?") == "first?\nand then?"
+
+
+def test_stats_resample_conversations():
+    same = [(f"c{i}", 0.5) for i in range(10)]
+    assert bootstrap_ci(same) == (0.5, 0.5, 0.5)
+    assert sign_flip_p([(c, 0.0) for c, _ in same]) == 1.0
+    assert sign_flip_p(same) < 0.01
+    # ten queries from one conversation are one piece of evidence, not ten
+    assert sign_flip_p([("c0", 0.5)] * 10) == 1.0
+    assert holm([0.01, 0.04, 0.03]) == pytest.approx([0.03, 0.06, 0.06])

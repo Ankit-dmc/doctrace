@@ -25,6 +25,8 @@ from doctrace.config import (
     FINAL_TOP_K,
     HYBRID_TOP_K,
     IBM_MTRAG_COMMIT,
+    QUERY_FILES,
+    QUERY_SOURCE_NOTES,
     RERANKER_MODEL_NAME,
     RRF_K,
 )
@@ -156,7 +158,7 @@ def run_benchmark(
 
     mode_queries: Dict[str, List[Query]] = {}
     for mode in query_modes:
-        qp = data_dir / f"cloud_{mode}.jsonl"
+        qp = data_dir / QUERY_FILES[mode]
         qs = load_queries(qp)
         validate_dataset(passages, qs, qrels, strict=True)
         mode_queries[mode] = qs
@@ -271,11 +273,7 @@ def run_benchmark(
             metrics_rows.append(
                 {
                     "query_mode": mode,
-                    "query_source_note": (
-                        "last_turn"
-                        if mode == "lastturn"
-                        else "IBM_supplied_rewrite_benchmark_input"
-                    ),
+                    "query_source_note": QUERY_SOURCE_NOTES[mode],
                     "run": run_name,
                     "split": "all",
                     **all_sum,
@@ -290,11 +288,7 @@ def run_benchmark(
                 metrics_rows.append(
                     {
                         "query_mode": mode,
-                        "query_source_note": (
-                            "last_turn"
-                            if mode == "lastturn"
-                            else "IBM_supplied_rewrite_benchmark_input"
-                        ),
+                        "query_source_note": QUERY_SOURCE_NOTES[mode],
                         "run": run_name,
                         "split": split_name,
                         **summarize_scores(sub),

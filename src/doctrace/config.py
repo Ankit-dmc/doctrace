@@ -16,6 +16,18 @@ DATASET_FILES = {
     "dev.tsv": f"{IBM_MTRAG_RAW_BASE}/mtrag-human/retrieval_tasks/cloud/qrels/dev.tsv",
 }
 
+# "history" is every user turn so far, without the assistant answers
+QUERY_FILES = {
+    "lastturn": "cloud_lastturn.jsonl",
+    "rewrite": "cloud_rewrite.jsonl",
+    "history": "cloud_questions.jsonl",
+}
+QUERY_SOURCE_NOTES = {
+    "lastturn": "last_turn",
+    "rewrite": "IBM_supplied_rewrite_benchmark_input",
+    "history": "all_user_turns",
+}
+
 EXPECTED_SNAPSHOT_COUNTS = {
     "queries": 188,
     "conversations": 26,

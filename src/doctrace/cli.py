@@ -13,6 +13,7 @@ from doctrace.config import (
 )
 from doctrace.data import download_dataset
 from doctrace.preflight import print_preflight_report, run_preflight
+from doctrace.stats import run_stats
 
 
 def main() -> None:
@@ -39,10 +40,26 @@ def main() -> None:
         "--modes",
         nargs="+",
         default=["lastturn", "rewrite"],
-        choices=["lastturn", "rewrite"],
+        choices=["lastturn", "rewrite", "history"],
     )
     p_bm.add_argument("--no-faiss", action="store_true")
     p_bm.add_argument("--warmup", type=int, default=3)
+
+    p_st = sub.add_parser("stats", help="Confidence intervals and paired tests.")
+    p_st.add_argument(
+        "--per-query",
+        nargs="+",
+        type=Path,
+        default=[
+            p
+            for p in (
+                DEFAULT_ARTIFACTS_DIR / "per_query.csv",
+                DEFAULT_ARTIFACTS_DIR / "history" / "per_query.csv",
+            )
+            if p.exists()
+        ],
+    )
+    p_st.add_argument("--artifacts-dir", type=Path, default=DEFAULT_ARTIFACTS_DIR)
 
     p_dm = sub.add_parser("demo", help="Launch minimal FastAPI pre/post-rerank demo.")
     p_dm.add_argument("--data-dir", type=Path, default=DEFAULT_DATA_DIR)
@@ -70,6 +87,8 @@ def main() -> None:
             use_faiss=not args.no_faiss,
             warmup_queries=args.warmup,
         )
+    elif args.command == "stats":
+        run_stats(args.per_query, args.artifacts_dir)
     elif args.command == "demo":
         import uvicorn
 
